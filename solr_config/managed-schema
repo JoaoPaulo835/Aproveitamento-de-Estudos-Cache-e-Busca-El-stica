@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema name="cbo-schema" version="1.6">
+  <field name="_version_" type="plong" indexed="true" stored="true"/>
+  <field name="_root_" type="string" indexed="true" stored="false"/>
+  <field name="id" type="string" indexed="true" stored="true" required="true" multiValued="false"/>
+  
+  <!-- Campos para CBO -->
+  <field name="codigo_s" type="string" indexed="true" stored="true"/>
+  <field name="titulo_txt_pt" type="text_pt" indexed="true" stored="true"/>
+  <field name="descricao_txt_pt" type="text_pt" indexed="true" stored="true"/>
+  <field name="created_at_dt" type="pdate" indexed="true" stored="true"/>
+  
+  <!-- Campos de cópia -->
+  <copyField source="codigo_s" dest="text"/>
+  <copyField source="titulo_txt_pt" dest="text"/>
+  <copyField source="descricao_txt_pt" dest="text"/>
+  
+  <!-- Campo de texto padrão -->
+  <field name="text" type="text_general" indexed="true" stored="false" multiValued="true"/>
+  
+  <!-- Tipos de campo -->
+  <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+  <fieldType name="plong" class="solr.LongPointField"/>
+  <fieldType name="pdate" class="solr.DatePointField"/>
+  
+  <!-- Configuração para português -->
+  <fieldType name="text_pt" class="solr.TextField" positionIncrementGap="100">
+    <analyzer type="index">
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.StopFilterFactory" words="lang/stopwords_pt.txt" ignoreCase="true"/>
+      <filter class="solr.PortugueseLightStemFilterFactory"/>
+    </analyzer>
+    <analyzer type="query">
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.StopFilterFactory" words="lang/stopwords_pt.txt" ignoreCase="true"/>
+      <filter class="solr.PortugueseLightStemFilterFactory"/>
+    </analyzer>
+  </fieldType>
+  
+  <fieldType name="text_general" class="solr.TextField" positionIncrementGap="100">
+    <analyzer type="index">
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.StopFilterFactory" words="stopwords.txt" ignoreCase="true"/>
+    </analyzer>
+    <analyzer type="query">
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.StopFilterFactory" words="stopwords.txt" ignoreCase="true"/>
+      <filter class="solr.SynonymGraphFilterFactory" synonyms="synonyms.txt" ignoreCase="true" expand="true"/>
+    </analyzer>
+  </fieldType>
+</schema>
+
